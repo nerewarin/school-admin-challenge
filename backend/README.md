@@ -19,9 +19,20 @@ cp .env.example .env
 # Edit .env with your configuration
 
 # Set up database
+# First, check your PostgreSQL user (important for macOS/Homebrew installations)
+psql -l  # This shows your database owner (usually your system username)
+
+# Create database
 createdb school_mgmt
+
+# Run database migrations
 psql -d school_mgmt -f ../seed_db/tables.sql
 psql -d school_mgmt -f ../seed_db/seed-db.sql
+
+# Update .env file with correct database URL
+# Replace 'postgres:postgres' with your actual PostgreSQL username
+# For macOS/Homebrew: usually just your system username (no password)
+# For Linux/Windows: usually 'postgres' with password
 
 # Start the server
 npm start
@@ -29,9 +40,23 @@ npm start
 
 ### Environment Configuration
 Create a `.env` file with the following variables:
+
+**Important:** Update `DATABASE_URL` based on your PostgreSQL installation:
+
+**For macOS with Homebrew (trust authentication - no password):**
+```env
+DATABASE_URL=postgresql://YOUR_USERNAME@localhost:5432/school_mgmt
+```
+
+**For Linux/Windows (password authentication):**
+```env
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/school_mgmt
+```
+
+**Complete .env example:**
 ```env
 PORT=5007
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/school_mgmt
+DATABASE_URL=postgresql://YOUR_USERNAME@localhost:5432/school_mgmt  # Update this!
 JWT_ACCESS_TOKEN_SECRET=your_access_token_secret
 JWT_REFRESH_TOKEN_SECRET=your_refresh_token_secret
 CSRF_TOKEN_SECRET=your_csrf_secret
