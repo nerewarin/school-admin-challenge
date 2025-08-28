@@ -7,6 +7,28 @@ const getRoleId = async (roleName) => {
     return rows[0].id;
 }
 
+const validateClassAndSection = async (className, sectionName) => {
+    const errors = [];
+    
+    if (className) {
+        const classQuery = "SELECT id FROM classes WHERE name = $1";
+        const { rows: classRows } = await processDBRequest({ query: classQuery, queryParams: [className] });
+        if (classRows.length === 0) {
+            errors.push(`Class '${className}' does not exist`);
+        }
+    }
+    
+    if (sectionName) {
+        const sectionQuery = "SELECT id FROM sections WHERE name = $1";
+        const { rows: sectionRows } = await processDBRequest({ query: sectionQuery, queryParams: [sectionName] });
+        if (sectionRows.length === 0) {
+            errors.push(`Section '${sectionName}' does not exist`);
+        }
+    }
+    
+    return errors;
+}
+
 const findAllStudents = async (payload) => {
     const { name, className, section, roll } = payload;
     let query = `
@@ -44,6 +66,17 @@ const findAllStudents = async (payload) => {
 }
 
 const addOrUpdateStudent = async (payload) => {
+    // Validate class and section before proceeding
+    const validationErrors = await validateClassAndSection(payload.class, payload.section);
+    if (validationErrors.length > 0) {
+        return {
+            status: false,
+            message: `Validation failed: ${validationErrors.join(', ')}`,
+            userId: null,
+            description: null
+        };
+    }
+
     const query = "SELECT * FROM student_add_update($1)";
     const queryParams = [payload];
     const { rows } = await processDBRequest({ query, queryParams });
@@ -111,11 +144,29 @@ const findStudentToUpdate = async (paylaod) => {
     return rows;
 }
 
+const deleteStudentById = async (id) => {
+    // First delete related records to maintain referential integrity
+    const deleteProfileQuery = "DELETE FROM user_profiles WHERE user_id = $1";
+    const deleteTokensQuery = "DELETE FROM user_refresh_tokens WHERE user_id = $1";
+    const deleteUserQuery = "DELETE FROM users WHERE id = $1 AND role_id = 3";
+    
+    const queryParams = [id];
+    
+    // Delete in order to maintain referential integrity
+    await processDBRequest({ query: deleteProfileQuery, queryParams });
+    await processDBRequest({ query: deleteTokensQuery, queryParams });
+    
+    const { rowCount } = await processDBRequest({ query: deleteUserQuery, queryParams });
+    return rowCount;
+}
+
 module.exports = {
     getRoleId,
     findAllStudents,
     addOrUpdateStudent,
     findStudentDetail,
     findStudentToSetStatus,
-    findStudentToUpdate
+    findStudentToUpdate,
+    deleteStudentById,
+    validateClassAndSection
 };

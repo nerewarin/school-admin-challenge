@@ -3,8 +3,8 @@ const { login, logout, getNewAccessAndCsrfToken, processAccountEmailVerify, proc
 const { setAccessTokenCookie, setCsrfTokenCookie, setAllCookies, clearAllCookies } = require("../../cookie");
 
 const handleLogin = asyncHandler(async (req, res) => {
-    const { username, password } = req.body;
-    const { accessToken, refreshToken, csrfToken, accountBasic } = await login(username, password);
+    const { username, password, minimal } = req.body;
+    const { accessToken, refreshToken, csrfToken, accountBasic } = await login(username, password, minimal);
 
     clearAllCookies(res);
     setAllCookies(res, accessToken, refreshToken, csrfToken);
