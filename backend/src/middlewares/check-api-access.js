@@ -5,6 +5,7 @@ const { checkPermission } = require("../modules/roles-and-permissions/rp-reposit
 const { ApiError } = require("../utils");
 
 const checkApiAccess = asyncHandler(async (req, res, next) => {
+    console.log(`[API_ACCESS] ${req.method} ${req.originalUrl} - Checking API access...`);
     const { baseUrl, route: { path }, method } = req;
     const { roleId } = req.user;
     const originalUrl = `${baseUrl}${path}`
@@ -15,6 +16,7 @@ const checkApiAccess = asyncHandler(async (req, res, next) => {
             throw new ApiError(403, `You do not have permission to access to this resource - ${originalUrl}`);
         }
     }
+    console.log(`[API_ACCESS] API access granted for roleId: ${roleId}`);
     next();
 });
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            

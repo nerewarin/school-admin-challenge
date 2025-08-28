@@ -16,8 +16,16 @@ app.use(cookieParser());
 
 app.use("/api/v1", v1Routes);
 
-app.use(handle404Error);
+app.get('/test', (req, res) => {
+  console.log(' TEST ENDPOINT HIT');
+  res.json({ message: 'Test endpoint working', time: new Date().toISOString() });
+});
+
+app.use((req, res, next) => {
+  console.log(`[404] ${req.method} ${req.originalUrl} - Route not found, going to 404 handler`);
+  next();
+}, handle404Error);
 app.use(handleGlobalError);
-syncConfigHandler();
+// syncConfigHandler(); // COMMENTED OUT - might be hanging the server
 
 module.exports = { app };
