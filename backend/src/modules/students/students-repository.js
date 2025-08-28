@@ -59,9 +59,11 @@ const findAllStudents = async (payload) => {
             t1.name,
             t1.email,
             t1.last_login AS "lastLogin",
-            t1.is_active AS "systemAccess"
+            t1.is_active AS "systemAccess",
+            r.name AS "role"
         FROM users t1
         LEFT JOIN user_profiles t3 ON t1.id = t3.user_id
+        LEFT JOIN roles r ON t1.role_id = r.id
         WHERE t1.role_id = 3`;
     let queryParams = [];
     if (name) {

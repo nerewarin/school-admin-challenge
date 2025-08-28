@@ -10,7 +10,7 @@ const handleGetAllStudents = asyncHandler(async (req, res) => {
     res.status(200).json({
         success: true,
         message: "Students retrieved successfully",
-        data: students
+        students: students
     });
 });
 
