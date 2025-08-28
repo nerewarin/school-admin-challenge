@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 
 const TEST_DB_NAME = 'school_mgmt_test';
-const SEED_FILE = path.join(__dirname, '../seed_db/seed-db.sql');
+const TABLES_FILE = path.join(__dirname, '../../seed_db/tables.sql');
+const SEED_FILE = path.join(__dirname, '../../seed_db/seed-db.sql');
 
 async function setupTestDatabase() {
   console.log('🧪 Setting up test database...\n');
@@ -27,6 +28,11 @@ async function setupTestDatabase() {
       console.log('Please run the main seed script first');
       return;
     }
+
+    // Create tables first
+    console.log(`🏗️  Creating tables with: ${TABLES_FILE}`);
+    execSync(`psql -d ${TEST_DB_NAME} -f ${TABLES_FILE}`, { stdio: 'inherit' });
+    console.log('✅ Tables created successfully');
 
     // Seed the test database
     console.log(`🌱 Seeding test database with: ${SEED_FILE}`);
