@@ -12,35 +12,34 @@ import { noticeApi } from '../api/notice-api';
 vi.mock('react-toastify', () => ({
   toast: {
     info: vi.fn(),
-    error: vi.fn(),
-  },
+    error: vi.fn()
+  }
 }));
 
 // Mock the PageContentHeader component
 vi.mock('@/components/page-content-header', () => ({
-  PageContentHeader: ({ heading }: { heading: string }) => <div data-testid="page-header">{heading}</div>,
+  PageContentHeader: ({ heading }: { heading: string }) => (
+    <div data-testid='page-header'>{heading}</div>
+  )
 }));
 
 // Create test store
 const createTestStore = () => {
   return configureStore({
     reducer: {
-      [noticeApi.reducerPath]: noticeApi.reducer,
+      [noticeApi.reducerPath]: noticeApi.reducer
     },
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(noticeApi.middleware),
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(noticeApi.middleware)
   });
 };
 
 // Test wrapper component
 const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const store = createTestStore();
-  
+
   return (
     <Provider store={store}>
-      <BrowserRouter>
-        {children}
-      </BrowserRouter>
+      <BrowserRouter>{children}</BrowserRouter>
     </Provider>
   );
 };
@@ -107,10 +106,10 @@ describe('AddNotice Component', () => {
       renderAddNotice();
 
       const descriptionInput = screen.getByLabelText(/description/i) as HTMLTextAreaElement;
-      
+
       // Test that the field can accept input
       fireEvent.change(descriptionInput, { target: { value: 'Test description content' } });
-      
+
       expect(descriptionInput.value).toBe('Test description content');
     });
 
@@ -119,7 +118,7 @@ describe('AddNotice Component', () => {
 
       // Verify there's no field with 'content' label
       expect(screen.queryByLabelText(/content/i)).not.toBeInTheDocument();
-      
+
       // Verify there is a field with 'description' label
       expect(screen.getByLabelText(/description/i)).toBeInTheDocument();
     });
@@ -133,7 +132,7 @@ describe('AddNotice Component', () => {
       const testDescription = 'This is a detailed test notice description.';
 
       fireEvent.change(descriptionInput, { target: { value: testDescription } });
-      
+
       expect(descriptionInput.value).toBe(testDescription);
     });
 
@@ -144,7 +143,7 @@ describe('AddNotice Component', () => {
       const multilineDescription = 'Line 1\nLine 2\nLine 3';
 
       fireEvent.change(descriptionInput, { target: { value: multilineDescription } });
-      
+
       expect(descriptionInput.value).toBe(multilineDescription);
     });
   });

@@ -7,8 +7,8 @@ vi.mock('react-toastify', () => ({
     info: vi.fn(),
     error: vi.fn(),
     success: vi.fn(),
-    warning: vi.fn(),
-  },
+    warning: vi.fn()
+  }
 }));
 
 // Mock react-router-dom hooks
@@ -17,7 +17,7 @@ vi.mock('react-router-dom', async () => {
   return {
     ...actual,
     useNavigate: () => vi.fn(),
-    useParams: () => ({}),
+    useParams: () => ({})
   };
 });
 
@@ -25,6 +25,6 @@ vi.mock('react-router-dom', async () => {
 vi.mock('@/store', () => ({
   store: {
     getState: vi.fn(),
-    dispatch: vi.fn(),
-  },
+    dispatch: vi.fn()
+  }
 }));
