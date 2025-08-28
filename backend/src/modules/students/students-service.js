@@ -1,5 +1,5 @@
 const { ApiError, sendAccountVerificationEmail } = require("../../utils");
-const { findAllStudents, findStudentDetail, findStudentToSetStatus, addOrUpdateStudent } = require("./students-repository");
+const { findAllStudents, findStudentDetail, findStudentToSetStatus, addOrUpdateStudent, deleteStudentById } = require("./students-repository");
 const { findUserById } = require("../../shared/repository");
 
 const checkStudentId = async (id) => {
@@ -35,6 +35,35 @@ const addNewStudent = async (payload) => {
     try {
         const result = await addOrUpdateStudent(payload);
         if (!result.status) {
+            // Check if it's a validation error (starts with "Validation failed:")
+            if (result.message && result.message.startsWith('Validation failed:')) {
+                throw new ApiError(400, result.message);
+            }
+            
+            // Handle specific database constraint violations
+            if (result.description) {
+                const description = result.description.toLowerCase();
+                
+                // Email already exists
+                if (description.includes('email') && description.includes('unique')) {
+                    throw new ApiError(400, "Email already exists");
+                }
+                
+                // Foreign key constraint violations
+                if (description.includes('foreign key constraint')) {
+                    if (description.includes('section_name')) {
+                        throw new ApiError(400, "Selected section does not exist");
+                    }
+                    if (description.includes('class_name')) {
+                        throw new ApiError(400, "Selected class does not exist");
+                    }
+                    throw new ApiError(400, "Invalid class or section selection");
+                }
+                
+                // Log the detailed error for debugging but don't expose it to frontend
+                console.error('Database constraint violation:', result.description);
+            }
+            
             throw new ApiError(500, result.message);
         }
 
@@ -45,13 +74,48 @@ const addNewStudent = async (payload) => {
             return { message: ADD_STUDENT_AND_BUT_EMAIL_SEND_FAIL }
         }
     } catch (error) {
+        // Re-throw ApiError instances as-is
+        if (error instanceof ApiError) {
+            throw error;
+        }
         throw new ApiError(500, "Unable to add student");
     }
 }
 
 const updateStudent = async (payload) => {
+    await checkStudentId(payload.id);
+    
     const result = await addOrUpdateStudent(payload);
     if (!result.status) {
+        // Check if it's a validation error (starts with "Validation failed:")
+        if (result.message && result.message.startsWith('Validation failed:')) {
+            throw new ApiError(400, result.message);
+        }
+        
+        // Handle specific database constraint violations
+        if (result.description) {
+            const description = result.description.toLowerCase();
+            
+            // Email already exists
+            if (description.includes('email') && description.includes('unique')) {
+                throw new ApiError(400, "Email already exists");
+            }
+            
+            // Foreign key constraint violations
+            if (description.includes('foreign key constraint')) {
+                if (description.includes('section_name')) {
+                    throw new ApiError(400, "Selected section does not exist");
+                }
+                if (description.includes('class_name')) {
+                    throw new ApiError(400, "Selected class does not exist");
+                }
+                throw new ApiError(400, "Invalid class or section selection");
+            }
+            
+            // Log the detailed error for debugging but don't expose it to frontend
+            console.error('Database constraint violation:', result.description);
+        }
+        
         throw new ApiError(500, result.message);
     }
 
@@ -69,10 +133,22 @@ const setStudentStatus = async ({ userId, reviewerId, status }) => {
     return { message: "Student status changed successfully" };
 }
 
+const deleteStudent = async (id) => {
+    await checkStudentId(id);
+
+    const affectedRow = await deleteStudentById(id);
+    if (affectedRow <= 0) {
+        throw new ApiError(500, "Unable to delete student");
+    }
+
+    return { message: "Student deleted successfully" };
+}
+
 module.exports = {
     getAllStudents,
     getStudentDetail,
     addNewStudent,
     setStudentStatus,
     updateStudent,
+    deleteStudent,
 };

@@ -2,6 +2,7 @@ const { env } = require("../config");
 const { ApiError, verifyToken, generateCsrfHmacHash } = require("../utils");
 
 const csrfProtection = (req, res, next) => {
+  console.log(`[CSRF] ${req.method} ${req.originalUrl} - Checking CSRF...`);
   const csrfToken = req.headers["x-csrf-token"];
   const accessToken = req.cookies.accessToken;
 
@@ -22,6 +23,7 @@ const csrfProtection = (req, res, next) => {
     throw new ApiError(403, "Forbidden. CSRF token mismatch");
   }
 
+  console.log(`[CSRF] CSRF validation successful`);
   next();
 };
 

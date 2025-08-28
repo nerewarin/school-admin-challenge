@@ -44,12 +44,19 @@ npm run dev
 
 ### ** Database Setup **
 ```bash
+# Check your PostgreSQL user (important for macOS/Homebrew installations)
+psql -l  # Shows your database owner (usually your system username)
+
 # Create PostgreSQL database
 createdb school_mgmt
 
 # Run database migrations
 psql -d school_mgmt -f seed_db/tables.sql
 psql -d school_mgmt -f seed_db/seed-db.sql
+
+# Update backend .env file with correct database URL
+# For macOS/Homebrew: postgresql://YOUR_USERNAME@localhost:5432/school_mgmt
+# For Linux/Windows: postgresql://postgres:postgres@localhost:5432/school_mgmt
 ```
 
 ## 🎯 Skill Test Problems
@@ -88,6 +95,7 @@ psql -d school_mgmt -f seed_db/seed-db.sql
 - **Password Hashing**: Argon2
 - **Email Service**: Resend API
 - **Validation**: Zod
+- **Configuration**: Environment-based feature flags (replaces remote code execution)
 
 ### Database
 - **Primary DB**: PostgreSQL

@@ -2,7 +2,9 @@ const asyncHandler = require("express-async-handler");
 const { fetchAllClasses, fetchClassDetail, addClass, updateClassDetail, deleteClass } = require("./classes-service");
 
 const handleFetchAllClasses = asyncHandler(async (req, res) => {
+    console.log(`[CLASSES] Fetching all classes...`);
     const classes = await fetchAllClasses();
+    console.log(`[CLASSES] Found ${classes.length} classes`);
     res.json({ classes });
 });
 

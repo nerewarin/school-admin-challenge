@@ -33,7 +33,7 @@ const EMAIL_NOT_VERIFIED =
   "Email not verified yet. Please verify your email first.";
 const USER_ALREADY_ACTIVE = "User already in active status. Please login.";
 const UNABLE_TO_VERIFY_EMAIL = "Unable to verify email";
-const login = async (username, passwordFromUser) => {
+const login = async (username, passwordFromUser, minimalResponse = false) => {
   const client = await db.connect();
   try {
     await client.query("BEGIN");
@@ -79,6 +79,18 @@ const login = async (username, passwordFromUser) => {
     const { hierarchialMenus, apis, uis } = formatMyPermission(permissions);
 
     await client.query("COMMIT");
+
+    // Return minimal response for testing if requested
+    if (minimalResponse) {
+      const accountBasic = {
+        id: userId,
+        name,
+        email,
+        role: roleName,
+        message: "Login successful"
+      };
+      return { accessToken, refreshToken, csrfToken, accountBasic };
+    }
 
     const accountBasic = {
       id: userId,

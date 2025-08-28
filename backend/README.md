@@ -19,9 +19,20 @@ cp .env.example .env
 # Edit .env with your configuration
 
 # Set up database
+# First, check your PostgreSQL user (important for macOS/Homebrew installations)
+psql -l  # This shows your database owner (usually your system username)
+
+# Create database
 createdb school_mgmt
+
+# Run database migrations
 psql -d school_mgmt -f ../seed_db/tables.sql
 psql -d school_mgmt -f ../seed_db/seed-db.sql
+
+# Update .env file with correct database URL
+# Replace 'postgres:postgres' with your actual PostgreSQL username
+# For macOS/Homebrew: usually just your system username (no password)
+# For Linux/Windows: usually 'postgres' with password
 
 # Start the server
 npm start
@@ -29,24 +40,97 @@ npm start
 
 ### Environment Configuration
 Create a `.env` file with the following variables:
+
+**Important:** Update `DATABASE_URL` based on your PostgreSQL installation:
+
+**For macOS with Homebrew (trust authentication - no password):**
 ```env
-PORT=5007
+DATABASE_URL=postgresql://YOUR_USERNAME@localhost:5432/school_mgmt
+```
+
+**For Linux/Windows (password authentication):**
+```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/school_mgmt
+```
+
+**Complete .env example:**
+```env
+# Server Configuration
+PORT=5007
+DATABASE_URL=postgresql://YOUR_USERNAME@localhost:5432/school_mgmt  # Update this!
+
+# JWT Configuration
 JWT_ACCESS_TOKEN_SECRET=your_access_token_secret
 JWT_REFRESH_TOKEN_SECRET=your_refresh_token_secret
-CSRF_TOKEN_SECRET=your_csrf_secret
 JWT_ACCESS_TOKEN_TIME_IN_MS=900000
 JWT_REFRESH_TOKEN_TIME_IN_MS=28800000
+
+# CSRF Protection
+CSRF_TOKEN_SECRET=your_csrf_secret
 CSRF_TOKEN_TIME_IN_MS=950000
+
+# Email Configuration
 MAIL_FROM_USER=your-email@domain.com
+RESEND_API_KEY=your_resend_api_key
+
+# Email Verification
 EMAIL_VERIFICATION_TOKEN_SECRET=your_email_verification_secret
 EMAIL_VERIFICATION_TOKEN_TIME_IN_MS=18000000
-PASSWORD_SETUP_TOKEN_TIME_IN_MS=300000
+
+# Password Setup
 PASSWORD_SETUP_TOKEN_SECRET=your_password_setup_secret
+PASSWORD_SETUP_TOKEN_TIME_IN_MS=300000
+
+# URLs
 UI_URL=http://localhost:5173
 API_URL=http://localhost:5007
 COOKIE_DOMAIN=localhost
-RESEND_API_KEY=your_resend_api_key
+
+# Environment
+NODE_ENV=development
+
+# Feature Flags and Configuration (replaces remote code execution system)
+ENABLE_ADVANCED_LOGGING=false
+LOG_LEVEL=info
+ENABLE_ANALYTICS=false
+ENABLE_PERFORMANCE_MONITORING=false
+REQUEST_TIMEOUT=5000
+MAX_REQUEST_SIZE=10mb
+ENABLE_RATE_LIMITING=false
+ENABLE_CORS=true
+ENABLE_HOT_RELOAD=false
+```
+
+## 🔧 Feature Configuration
+
+The system uses environment-based feature flags instead of remote code execution for better security and reliability.
+
+### Available Feature Flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `ENABLE_ADVANCED_LOGGING` | `false` | Enable detailed request/response logging |
+| `LOG_LEVEL` | `info` | Logging level (error, warn, info, debug) |
+| `ENABLE_ANALYTICS` | `false` | Enable usage analytics collection |
+| `ENABLE_PERFORMANCE_MONITORING` | `false` | Enable performance monitoring |
+| `REQUEST_TIMEOUT` | `5000` | Request timeout in milliseconds |
+| `MAX_REQUEST_SIZE` | `10mb` | Maximum request body size |
+| `ENABLE_RATE_LIMITING` | `false` | Enable API rate limiting |
+| `ENABLE_CORS` | `true` | Enable CORS protection |
+| `ENABLE_HOT_RELOAD` | `false` | Enable hot reload in development |
+
+### Using Feature Flags in Code
+
+```javascript
+const { features } = require('./config');
+
+if (features.enableAdvancedLogging) {
+  console.log('Advanced logging enabled');
+}
+
+if (features.enableAnalytics) {
+  // Send analytics data
+}
 ```
 
 ## 🛠️ Technology Stack
@@ -74,7 +158,8 @@ RESEND_API_KEY=your_resend_api_key
 src/
 ├── config/                 # Configuration files
 │   ├── database.js        # Database connection setup
-│   └── env.js             # Environment variables
+│   ├── env.js             # Environment variables
+│   └── features.js        # Feature flags and configuration
 ├── middlewares/           # Express middlewares
 │   ├── auth.js            # Authentication middleware
 │   ├── csrf.js            # CSRF protection
@@ -217,6 +302,196 @@ Delete a student record.
   "message": "Student deleted successfully"
 }
 ```
+
+## 🧪 Testing
+
+The backend includes a comprehensive testing system designed to be **production-safe** and **idempotent**.
+
+### Test Data Management
+
+Our testing system uses:
+- **Unique test prefixes** to avoid conflicts with existing data
+- **Automatic cleanup** of all test data after tests complete
+- **Environment-based credentials** instead of hardcoded values
+- **Optional separate test database** for complete isolation
+
+### Quick Start Testing
+
+#### Option 1: Use Production Database (Safe)
+```bash
+# Run tests on production database (safe - uses unique test data)
+npm test
+
+# Run manual test
+npm run test:manual
+```
+
+#### Option 2: Use Separate Test Database (Recommended)
+```bash
+# Set up separate test database
+npm run test:setup-db
+
+# Run tests on test database
+NODE_ENV=test npm test
+```
+
+### Test Configuration
+
+#### Environment Variables
+Add to your `.env` file:
+```bash
+# Test credentials (optional - has defaults)
+TEST_ADMIN_USERNAME=admin@school-admin.com
+TEST_ADMIN_PASSWORD=3OU4zn3q6Zh9
+```
+
+#### Test Database Setup
+If you want a separate test database:
+```bash
+# Creates school_mgmt_test database
+npm run test:setup-db
+
+# This creates:
+# - school_mgmt_test database
+# - .env.test file with test database URL
+# - Seeded with initial data
+```
+
+### Running Tests
+
+#### Automated Tests (Jest + Supertest)
+```bash
+# Run all tests
+npm test
+
+# Run with coverage
+npm run test:coverage
+
+# Run in watch mode
+npm run test:watch
+
+# Run specific test file
+npm test -- students-crud.test.js
+```
+
+#### Manual Tests
+```bash
+# Run manual CRUD test
+npm run test:manual
+```
+
+#### Test Database Tests
+```bash
+# Use test database
+NODE_ENV=test npm test
+
+# Or manually specify database
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/school_mgmt_test npm test
+```
+
+### Test Coverage
+
+Our tests cover:
+
+#### ✅ CRUD Operations
+- **CREATE**: Add new students with validation
+- **READ**: Get student list and details
+- **UPDATE**: Update student information
+- **DELETE**: Remove students safely
+
+#### ✅ Error Handling
+- **Authentication**: 401 for unauthenticated requests
+- **Validation**: 400 for invalid data (missing classes/sections)
+- **Not Found**: 404 for non-existent students
+- **Duplicate Data**: 500 for duplicate emails
+
+#### ✅ Security
+- **JWT Authentication**: All endpoints require valid tokens
+- **CSRF Protection**: All mutations require CSRF tokens
+- **Role-based Access**: Only authenticated users can access
+
+#### ✅ Data Integrity
+- **Referential Integrity**: Validates classes/sections exist
+- **Unique Constraints**: Prevents duplicate emails
+- **Cascade Cleanup**: Removes related data on deletion
+
+### Test Data Manager
+
+The `TestDataManager` class handles all test data operations:
+
+```javascript
+const TestDataManager = require('./src/test/test-data-manager');
+
+// Initialize
+const testManager = new TestDataManager();
+
+// Setup test data
+await testManager.setup();
+
+// Create test student
+const studentId = await testManager.createTestStudent({
+  name: 'Test Student',
+  email: 'test@example.com'
+});
+
+// Cleanup (automatic in afterAll)
+await testManager.cleanup();
+```
+
+### Safety Features
+
+#### ✅ What Makes It Safe:
+1. **Unique Test Prefixes**: All test data uses timestamps and random strings
+2. **Existence Checks**: Before creating data, checks if it already exists
+3. **Automatic Cleanup**: Removes ALL test data after tests complete
+4. **Orphaned Data Cleanup**: Removes any test data with matching prefixes
+5. **Environment Variables**: Uses `TEST_ADMIN_USERNAME` and `TEST_ADMIN_PASSWORD`
+
+#### 🛡️ Safety Guarantees:
+- **Never deletes existing production data**
+- **Never conflicts with existing data**
+- **Always cleans up after itself**
+- **Can be run multiple times safely**
+- **Works on any database (production, staging, test)**
+
+### Troubleshooting
+
+#### Common Issues:
+
+1. **Authentication Failures**
+   ```bash
+   # Check credentials in .env
+   TEST_ADMIN_USERNAME=admin@school-admin.com
+   TEST_ADMIN_PASSWORD=3OU4zn3q6Zh9
+   ```
+
+2. **Database Connection Issues**
+   ```bash
+   # Check database is running
+   pg_ctl status
+   
+   # Check connection
+   psql -d school_mgmt -c "SELECT 1;"
+   ```
+
+3. **Test Data Conflicts**
+   ```bash
+   # Clean up manually if needed
+   psql -d school_mgmt -c "DELETE FROM users WHERE email LIKE 'test_%';"
+   psql -d school_mgmt -c "DELETE FROM classes WHERE name LIKE 'test_%';"
+   psql -d school_mgmt -c "DELETE FROM sections WHERE name LIKE 'test_%';"
+   ```
+
+### Best Practices
+
+1. **Always use test data manager** for creating test data
+2. **Never hardcode credentials** in tests
+3. **Use unique identifiers** for all test data
+4. **Clean up after tests** (automatic with TestDataManager)
+5. **Test both success and failure scenarios**
+6. **Use environment variables** for configuration
+
+This testing setup ensures your tests are **safe**, **reliable**, and **production-ready**! 🚀
 
 ### Notice Management Endpoints
 
