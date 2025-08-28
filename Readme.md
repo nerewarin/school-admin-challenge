@@ -95,6 +95,7 @@ psql -d school_mgmt -f seed_db/seed-db.sql
 - **Password Hashing**: Argon2
 - **Email Service**: Resend API
 - **Validation**: Zod
+- **Configuration**: Environment-based feature flags (replaces remote code execution)
 
 ### Database
 - **Primary DB**: PostgreSQL

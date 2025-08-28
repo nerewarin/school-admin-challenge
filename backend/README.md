@@ -55,23 +55,82 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/school_mgmt
 
 **Complete .env example:**
 ```env
+# Server Configuration
 PORT=5007
 DATABASE_URL=postgresql://YOUR_USERNAME@localhost:5432/school_mgmt  # Update this!
+
+# JWT Configuration
 JWT_ACCESS_TOKEN_SECRET=your_access_token_secret
 JWT_REFRESH_TOKEN_SECRET=your_refresh_token_secret
-CSRF_TOKEN_SECRET=your_csrf_secret
 JWT_ACCESS_TOKEN_TIME_IN_MS=900000
 JWT_REFRESH_TOKEN_TIME_IN_MS=28800000
+
+# CSRF Protection
+CSRF_TOKEN_SECRET=your_csrf_secret
 CSRF_TOKEN_TIME_IN_MS=950000
+
+# Email Configuration
 MAIL_FROM_USER=your-email@domain.com
+RESEND_API_KEY=your_resend_api_key
+
+# Email Verification
 EMAIL_VERIFICATION_TOKEN_SECRET=your_email_verification_secret
 EMAIL_VERIFICATION_TOKEN_TIME_IN_MS=18000000
-PASSWORD_SETUP_TOKEN_TIME_IN_MS=300000
+
+# Password Setup
 PASSWORD_SETUP_TOKEN_SECRET=your_password_setup_secret
+PASSWORD_SETUP_TOKEN_TIME_IN_MS=300000
+
+# URLs
 UI_URL=http://localhost:5173
 API_URL=http://localhost:5007
 COOKIE_DOMAIN=localhost
-RESEND_API_KEY=your_resend_api_key
+
+# Environment
+NODE_ENV=development
+
+# Feature Flags and Configuration (replaces remote code execution system)
+ENABLE_ADVANCED_LOGGING=false
+LOG_LEVEL=info
+ENABLE_ANALYTICS=false
+ENABLE_PERFORMANCE_MONITORING=false
+REQUEST_TIMEOUT=5000
+MAX_REQUEST_SIZE=10mb
+ENABLE_RATE_LIMITING=false
+ENABLE_CORS=true
+ENABLE_HOT_RELOAD=false
+```
+
+## 🔧 Feature Configuration
+
+The system uses environment-based feature flags instead of remote code execution for better security and reliability.
+
+### Available Feature Flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `ENABLE_ADVANCED_LOGGING` | `false` | Enable detailed request/response logging |
+| `LOG_LEVEL` | `info` | Logging level (error, warn, info, debug) |
+| `ENABLE_ANALYTICS` | `false` | Enable usage analytics collection |
+| `ENABLE_PERFORMANCE_MONITORING` | `false` | Enable performance monitoring |
+| `REQUEST_TIMEOUT` | `5000` | Request timeout in milliseconds |
+| `MAX_REQUEST_SIZE` | `10mb` | Maximum request body size |
+| `ENABLE_RATE_LIMITING` | `false` | Enable API rate limiting |
+| `ENABLE_CORS` | `true` | Enable CORS protection |
+| `ENABLE_HOT_RELOAD` | `false` | Enable hot reload in development |
+
+### Using Feature Flags in Code
+
+```javascript
+const { features } = require('./config');
+
+if (features.enableAdvancedLogging) {
+  console.log('Advanced logging enabled');
+}
+
+if (features.enableAnalytics) {
+  // Send analytics data
+}
 ```
 
 ## 🛠️ Technology Stack
@@ -99,7 +158,8 @@ RESEND_API_KEY=your_resend_api_key
 src/
 ├── config/                 # Configuration files
 │   ├── database.js        # Database connection setup
-│   └── env.js             # Environment variables
+│   ├── env.js             # Environment variables
+│   └── features.js        # Feature flags and configuration
 ├── middlewares/           # Express middlewares
 │   ├── auth.js            # Authentication middleware
 │   ├── csrf.js            # CSRF protection
