@@ -39,6 +39,31 @@ const addNewStudent = async (payload) => {
             if (result.message && result.message.startsWith('Validation failed:')) {
                 throw new ApiError(400, result.message);
             }
+            
+            // Handle specific database constraint violations
+            if (result.description) {
+                const description = result.description.toLowerCase();
+                
+                // Email already exists
+                if (description.includes('email') && description.includes('unique')) {
+                    throw new ApiError(400, "Email already exists");
+                }
+                
+                // Foreign key constraint violations
+                if (description.includes('foreign key constraint')) {
+                    if (description.includes('section_name')) {
+                        throw new ApiError(400, "Selected section does not exist");
+                    }
+                    if (description.includes('class_name')) {
+                        throw new ApiError(400, "Selected class does not exist");
+                    }
+                    throw new ApiError(400, "Invalid class or section selection");
+                }
+                
+                // Log the detailed error for debugging but don't expose it to frontend
+                console.error('Database constraint violation:', result.description);
+            }
+            
             throw new ApiError(500, result.message);
         }
 
@@ -66,6 +91,31 @@ const updateStudent = async (payload) => {
         if (result.message && result.message.startsWith('Validation failed:')) {
             throw new ApiError(400, result.message);
         }
+        
+        // Handle specific database constraint violations
+        if (result.description) {
+            const description = result.description.toLowerCase();
+            
+            // Email already exists
+            if (description.includes('email') && description.includes('unique')) {
+                throw new ApiError(400, "Email already exists");
+            }
+            
+            // Foreign key constraint violations
+            if (description.includes('foreign key constraint')) {
+                if (description.includes('section_name')) {
+                    throw new ApiError(400, "Selected section does not exist");
+                }
+                if (description.includes('class_name')) {
+                    throw new ApiError(400, "Selected class does not exist");
+                }
+                throw new ApiError(400, "Invalid class or section selection");
+            }
+            
+            // Log the detailed error for debugging but don't expose it to frontend
+            console.error('Database constraint violation:', result.description);
+        }
+        
         throw new ApiError(500, result.message);
     }
 
