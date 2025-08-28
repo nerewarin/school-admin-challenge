@@ -29,6 +29,28 @@ const validateClassAndSection = async (className, sectionName) => {
     return errors;
 }
 
+const validateStudentData = async (payload) => {
+    const errors = [];
+    
+    // Validate class and section
+    const classSectionErrors = await validateClassAndSection(payload.class, payload.section);
+    errors.push(...classSectionErrors);
+    
+    // Validate roll number - must be a positive integer
+    if (payload.roll !== undefined && payload.roll !== null && payload.roll !== '') {
+        const rollNumber = parseInt(payload.roll, 10);
+        if (isNaN(rollNumber)) {
+            errors.push(`Roll number '${payload.roll}' must be a valid number`);
+        } else if (rollNumber <= 0) {
+            errors.push('Roll number must be a positive number');
+        } else if (rollNumber > 999999) {
+            errors.push('Roll number must be less than 1,000,000');
+        }
+    }
+    
+    return errors;
+}
+
 const findAllStudents = async (payload) => {
     const { name, className, section, roll } = payload;
     let query = `
@@ -66,8 +88,8 @@ const findAllStudents = async (payload) => {
 }
 
 const addOrUpdateStudent = async (payload) => {
-    // Validate class and section before proceeding
-    const validationErrors = await validateClassAndSection(payload.class, payload.section);
+    // Validate student data before proceeding
+    const validationErrors = await validateStudentData(payload);
     if (validationErrors.length > 0) {
         return {
             status: false,
@@ -168,5 +190,6 @@ module.exports = {
     findStudentToSetStatus,
     findStudentToUpdate,
     deleteStudentById,
-    validateClassAndSection
+    validateClassAndSection,
+    validateStudentData
 };
